@@ -2,7 +2,9 @@ package main
 
 import (
 	"bufio"
-	"fmt"
+	"encoding/json"
+	"log"
+	"net/http"
 	"os"
 	"strings"
 
@@ -31,26 +33,65 @@ func loadEnv(path string) {
 	}
 }
 
+// Réponse envoyée à la page web pour une recherche.
+type searchResponse struct {
+	Query   string             `json:"query"`
+	Artists []musique.MBArtist `json:"artists"` // MusicBrainz
+	Top     []musique.LFTrack  `json:"top"`     // Last.fm (vide sans clé)
+	Tracks  []musique.DZTrack  `json:"tracks"`  // Deezer
+	Total   int                `json:"total"`
+	Errors  map[string]string  `json:"errors,omitempty"`
+}
+
 func main() {
 	loadEnv(".env")
 	c := musique.New(musique.NewConfig())
 
-	// MusicBrainz
-	artists, _ := c.MBSearchArtist("Daft Punk")
-	for _, a := range artists {
-		fmt.Printf("[MB] %s (%s)\n", a.Name, a.ID)
-	}
+	// Page d'accueil : le site.
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		http.ServeFile(w, r, "index.html")
+	})
 
-	// Last.fm
-	tracks, _ := c.LFTopTracks("Daft Punk")
-	for _, t := range tracks {
-		fmt.Printf("[LF] %s\n", t.Name)
-	}
+	// API appelée par la page : /api/search?q=daft+punk
+	http.HandleFunc("/api/search", func(w http.ResponseWriter, r *http.Request) {
+		q := strings.TrimSpace(r.URL.Query().Get("q"))
+		if q == "" {
+			http.Error(w, "paramètre q manquant", http.StatusBadRequest)
+			return
+		}
 
-	// Deezer
-	res, total, _ := c.DZSearch("Daft Punk", 5)
-	fmt.Printf("[DZ] %d résultats (total: %d)\n", len(res), total)
-	for _, t := range res {
-		fmt.Printf("  %s - %s (%d:%02d)\n", t.Artist.Name, t.Title, t.Duration/60, t.Duration%60)
-	}
-}   
+		res := searchResponse{Query: q, Errors: map[string]string{}}
+		var err error
+
+		if res.Artists, err = c.MBSearchArtist(q); err != nil {
+			res.Errors["musicbrainz"] = err.Error()
+		}
+		if len(res.Artists) > 5 {
+			res.Artists = res.Artists[:5]
+		}
+
+		if os.Getenv("LASTFM_API_KEY") != "" {
+			if res.Top, err = c.LFTopTracks(q); err != nil {
+				res.Errors["lastfm"] = err.Error()
+			}
+			if len(res.Top) > 10 {
+				res.Top = res.Top[:10]
+			}
+		}
+
+		if res.Tracks, res.Total, err = c.DZSearch(q, 12); err != nil {
+			res.Errors["deezer"] = err.Error()
+		}
+
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		json.NewEncoder(w).Encode(res)
+	})
+
+	addr := "localhost:8080"
+	log.Printf("Site lancé : ouvre http://%s dans ton navigateur (Ctrl+C pour arrêter)", addr)
+	log.Fatal(http.ListenAndServe(addr, nil))
+}

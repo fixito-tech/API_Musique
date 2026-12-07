@@ -31,8 +31,8 @@ func NewConfig() Config {
 // ─── HTTP Client partage
 
 type Client struct {
-	cfg    Config
-	http   *http.Client
+	cfg  Config
+	http *http.Client
 }
 
 func New(cfg Config) *Client {
@@ -45,7 +45,7 @@ func New(cfg Config) *Client {
 	}
 }
 
-// ─── MusicBrainz 
+// ─── MusicBrainz
 
 type MBArtist struct {
 	ID   string `json:"id"`
@@ -95,7 +95,7 @@ func (c *Client) MBGetArtist(mbid string) (*MBArtist, error) {
 	return &artist, nil
 }
 
-// ─── Last.fm 
+// ─── Last.fm
 
 type LFArtist struct {
 	Name string `json:"name"`
@@ -157,17 +157,19 @@ func (c *Client) LFTopTracks(artist string) ([]LFTrack, error) {
 	return result.TopTracks.Track, nil
 }
 
-// ─── Deezer 
+// ─── Deezer
 
 type DZTrack struct {
 	ID       int    `json:"id"`
 	Title    string `json:"title"`
 	Duration int    `json:"duration"`
+	Preview  string `json:"preview"` // extrait MP3 de 30 secondes
 	Artist   struct {
 		Name string `json:"name"`
 	} `json:"artist"`
 	Album struct {
 		Title string `json:"title"`
+		Cover string `json:"cover_medium"` // pochette 250x250
 	} `json:"album"`
 }
 
@@ -185,7 +187,6 @@ func (c *Client) DZSearch(query string, limit int) ([]DZTrack, int, error) {
 	defer resp.Body.Close()
 
 	body, _ := io.ReadAll(resp.Body)
-
 
 	var errResp struct {
 		Error struct {
@@ -220,4 +221,4 @@ func (c *Client) DZGetTrack(trackID int) (*DZTrack, error) {
 		return nil, err
 	}
 	return &track, nil
-}   
+}
