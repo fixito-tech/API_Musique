@@ -1,0 +1,29 @@
+{{define "contenu"}}
+{{with .Morceau}}
+<article class="detail">
+  <img class="pochette" src="{{.Album.CoverBig}}" alt="Pochette de {{.Album.Title}}">
+
+  <div>
+    <h1>{{.Title}}</h1>
+    <p class="artiste">{{.Artist.Name}}</p>
+
+    <dl class="fiche">
+      <dt>Album</dt><dd>{{.Album.Title}}</dd>
+      {{if .Genre}}<dt>Genre</dt><dd>{{.Genre}}</dd>{{end}}
+      <dt>Durée</dt><dd>{{duree .Duration}}</dd>
+      {{if .ReleaseDate}}<dt>Sortie</dt><dd>{{.ReleaseDate}}</dd>{{end}}
+      {{if .BPM}}<dt>Tempo</dt><dd>{{.BPM}} BPM</dd>{{end}}
+      <dt>Popularité</dt><dd>{{.Rank}}</dd>
+      <dt>Paroles explicites</dt><dd>{{if .Explicit}}Oui{{else}}Non{{end}}</dd>
+    </dl>
+
+    {{if .Preview}}
+      <p>Extrait de 30 secondes :</p>
+      <audio controls preload="none" src="{{.Preview}}"></audio>
+    {{end}}
+
+    <p><a class="bouton" href="{{.Link}}" target="_blank" rel="noopener">Écouter en entier sur Deezer</a></p>
+  </div>
+</article>
+{{end}}
+{{end}}

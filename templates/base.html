@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Titre}} · DataDex Musique</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="entete">
+    <a class="logo" href="/">🎵 DataDex Musique</a>
+    <nav class="menu">
+      <a href="/" {{if eq .Actif "accueil"}}class="actif"{{end}}>Accueil</a>
+      <a href="/collection" {{if eq .Actif "collection"}}class="actif"{{end}}>Collection</a>
+      <a href="/a-propos" {{if eq .Actif "a-propos"}}class="actif"{{end}}>À propos</a>
+    </nav>
+  </header>
+
+  <main class="contenu">
+    {{template "contenu" .}}
+  </main>
+
+  <footer class="pied">
+    <p>DataDex Musique · Projet Ynov « fetch &amp; show » · Données fournies par l'API Deezer</p>
+  </footer>
+</body>
+</html>
+
+{{/* Une carte de morceau, réutilisée sur plusieurs pages */}}
+{{define "carte"}}
+<li class="carte">
+  <a href="/morceau?id={{.ID}}">
+    <img src="{{.Album.Cover}}" alt="Pochette de {{.Album.Title}}" loading="lazy">
+    <h3>{{.Title}}</h3>
+  </a>
+  <p class="artiste">{{.Artist.Name}}</p>
+  <p class="infos">{{.Genre}} · {{duree .Duration}}{{if .Explicit}} · <span class="explicite">E</span>{{end}}</p>
+</li>
+{{end}}

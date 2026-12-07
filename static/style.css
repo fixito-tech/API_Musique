@@ -1,0 +1,263 @@
+/* ===== Couleurs et base ===== */
+:root {
+  --fond: #121212;
+  --carte: #1e1e1e;
+  --carte-survol: #2a2a2a;
+  --texte: #f2f2f2;
+  --gris: #a7a7a7;
+  --accent: #a238ff;
+  --rouge: #ff5c5c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+a { color: inherit; }
+
+h1 { margin-top: 0; }
+h2 { margin-top: 40px; }
+
+/* ===== Header ===== */
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 32px;
+  background: #000;
+  border-bottom: 2px solid var(--accent);
+}
+
+.logo {
+  font-size: 1.3rem;
+  font-weight: bold;
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.menu a {
+  margin-left: 16px;
+  text-decoration: none;
+  color: var(--gris);
+}
+
+.menu a:hover,
+.menu a.actif { color: var(--texte); border-bottom: 2px solid var(--accent); }
+
+.recherche-entete { display: flex; gap: 6px; }
+
+/* ===== Contenu ===== */
+.contenu {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.hero {
+  padding: 40px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3b0a6b, #a238ff);
+}
+
+.hero p { max-width: 650px; line-height: 1.5; }
+
+.bouton, button {
+  display: inline-block;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 20px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bouton:hover, button:hover { filter: brightness(1.15); }
+
+.bouton-secondaire { background: #333; }
+
+input, select {
+  padding: 9px 12px;
+  border: 1px solid #444;
+  border-radius: 20px;
+  background: #222;
+  color: var(--texte);
+  font-size: 0.95rem;
+}
+
+.alerte {
+  padding: 14px;
+  border-radius: 8px;
+  background: #3a1d1d;
+  color: var(--rouge);
+}
+
+.resume { color: var(--gris); }
+
+/* ===== Genres ===== */
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.genres a {
+  display: block;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--carte);
+  text-decoration: none;
+}
+
+.genres a:hover { background: var(--accent); }
+
+/* ===== Grille de cartes ===== */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.carte {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--carte);
+}
+
+.carte:hover { background: var(--carte-survol); }
+
+.carte a { text-decoration: none; }
+
+.carte img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: block;
+}
+
+.carte h3 { font-size: 0.95rem; margin: 10px 0 4px; }
+
+.carte p { margin: 2px 0; font-size: 0.85rem; }
+
+.artiste { color: var(--gris); }
+
+.infos { color: var(--gris); }
+
+.explicite {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--gris);
+  color: #000;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+/* ===== Filtres et pagination ===== */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--carte);
+}
+
+.filtres label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 30px;
+}
+
+.pagination a, .pagination span {
+  min-width: 38px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--carte);
+  text-align: center;
+  text-decoration: none;
+}
+
+.pagination .courante { background: var(--accent); }
+
+.pagination .desactive { color: #555; }
+
+/* ===== Favoris ===== */
+.carte form { margin-top: 8px; }
+
+.carte button { width: 100%; padding: 6px; font-size: 0.8rem; }
+
+.btn-retirer { background: #444; }
+
+/* ===== Page détail ===== */
+.detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.pochette {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 12px;
+}
+
+.fiche {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 20px;
+}
+
+.fiche dt { color: var(--gris); }
+.fiche dd { margin: 0; }
+
+audio { width: 100%; max-width: 400px; }
+
+/* ===== Erreur ===== */
+.erreur { text-align: center; padding: 60px 0; }
+
+.erreur .code {
+  margin: 0;
+  font-size: 5rem;
+  font-weight: bold;
+  color: var(--accent);
+}
+
+/* ===== FAQ ===== */
+.faq h3 { color: var(--accent); }
+
+/* ===== Footer ===== */
+.pied {
+  padding: 20px;
+  text-align: center;
+  color: var(--gris);
+  background: #000;
+  font-size: 0.85rem;
+}

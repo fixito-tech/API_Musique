@@ -1,0 +1,8 @@
+{{define "contenu"}}
+<h1>Collection</h1>
+<p class="resume">{{len .Morceaux}} morceaux</p>
+
+<ul class="grille">
+  {{range .Morceaux}}{{template "carte" .}}{{end}}
+</ul>
+{{end}}
