@@ -21,6 +21,8 @@
     .track h3 { font-size: .95rem; margin: 10px 0 4px; }
     .track p { margin: 0; color: var(--muted); font-size: .85rem; }
     .track audio { width: 100%; margin-top: 8px; height: 32px; }
+    .track .full { margin-top: 8px; }
+    .track .full a { color: var(--accent); margin-right: 4px; }
     .list { padding-left: 20px; color: var(--muted); }
     .list li { margin: 4px 0; }
     .list a { color: var(--text); }
@@ -110,6 +112,20 @@
           audio.src = t.preview;
           li.append(audio);
         }
+        const full = el("p", "En entier : ");
+        full.className = "full";
+        const liens = {
+          YouTube: "https://www.youtube.com/results?search_query=" + encodeURIComponent(t.artist.name + " " + t.title),
+          Deezer: "https://www.deezer.com/track/" + encodeURIComponent(t.id),
+        };
+        for (const [nom, url] of Object.entries(liens)) {
+          const a = el("a", nom);
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          full.append(a, " ");
+        }
+        li.append(full);
         tracks.append(li);
       }
       document.getElementById("tracks-section").hidden = !tracks.children.length;
