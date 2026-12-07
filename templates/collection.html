@@ -27,15 +27,18 @@
     </select>
   </label>
 
+  {{template "par-page" .Pagination}}
+
   <button type="submit">Filtrer</button>
   <a class="bouton bouton-secondaire" href="/collection">Réinitialiser</a>
 </form>
 
 {{if .Morceaux}}
-  <p class="resume">{{len .Morceaux}} morceau(x)</p>
+  <p class="resume">{{.Pagination.Total}} morceau(x) · page {{.Pagination.Page}} sur {{.Pagination.TotalPages}}</p>
   <ul class="grille">
     {{range .Morceaux}}{{template "carte" .}}{{end}}
   </ul>
+  {{template "pagination" .Pagination}}
 {{else}}
   <p class="resume">Aucun morceau ne correspond à ces filtres. Essaie d'en retirer un.</p>
 {{end}}

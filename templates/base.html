@@ -31,6 +31,31 @@
 </body>
 </html>
 
+{{/* Liste déroulante du nombre de morceaux par page */}}
+{{define "par-page"}}
+<label>Par page
+  <select name="par_page">
+    {{$actuel := .ParPage}}
+    {{range .ChoixParPage}}<option value="{{.}}" {{if eq . $actuel}}selected{{end}}>{{.}}</option>{{end}}
+  </select>
+</label>
+{{end}}
+
+{{/* Liens de pagination */}}
+{{define "pagination"}}
+{{if gt .TotalPages 1}}
+<nav class="pagination" aria-label="Pages">
+  {{if .Precedente}}<a href="{{.Precedente}}">← Précédente</a>{{else}}<span class="desactive">← Précédente</span>{{end}}
+  {{range .Liens}}
+    {{if .Ellipse}}<span class="desactive">…</span>
+    {{else if .Courante}}<span class="courante">{{.Numero}}</span>
+    {{else}}<a href="{{.URL}}">{{.Numero}}</a>{{end}}
+  {{end}}
+  {{if .Suivante}}<a href="{{.Suivante}}">Suivante →</a>{{else}}<span class="desactive">Suivante →</span>{{end}}
+</nav>
+{{end}}
+{{end}}
+
 {{/* Une carte de morceau, réutilisée sur plusieurs pages */}}
 {{define "carte"}}
 <li class="carte">
