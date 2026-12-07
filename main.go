@@ -21,6 +21,7 @@ func main() {
 	// Pages du site
 	http.HandleFunc("/", accueilHandler)
 	http.HandleFunc("/collection", collectionHandler)
+	http.HandleFunc("/recherche", rechercheHandler)
 	http.HandleFunc("/morceau", morceauHandler)
 	http.HandleFunc("/a-propos", aProposHandler)
 

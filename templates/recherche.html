@@ -1,0 +1,14 @@
+{{define "contenu"}}
+<h1>Recherche</h1>
+
+{{if not .Q}}
+  <p class="resume">Tape le nom d'un titre, d'un artiste ou d'un album dans la barre de recherche.</p>
+{{else if not .Morceaux}}
+  <p class="resume">Aucun morceau ne correspond à « {{.Q}} ».</p>
+{{else}}
+  <p class="resume">{{len .Morceaux}} résultat(s) pour « {{.Q}} »</p>
+  <ul class="grille">
+    {{range .Morceaux}}{{template "carte" .}}{{end}}
+  </ul>
+{{end}}
+{{end}}
