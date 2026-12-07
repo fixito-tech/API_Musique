@@ -18,6 +18,7 @@ type Page struct {
 	Morceau  *musique.Morceau
 	Genres   []string
 	Q        string // texte recherché
+	Filtres  Filtres
 	Erreur   string
 	Code     int
 }

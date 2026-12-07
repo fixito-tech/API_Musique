@@ -42,11 +42,14 @@ func collectionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	filtres := lireFiltres(r.URL.Query())
+
 	afficher(w, "collection", http.StatusOK, Page{
 		Titre:    "Collection",
 		Actif:    "collection",
-		Morceaux: morceaux,
+		Morceaux: filtrer(morceaux, filtres),
 		Genres:   genres,
+		Filtres:  filtres,
 	})
 }
 

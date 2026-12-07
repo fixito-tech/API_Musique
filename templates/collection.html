@@ -1,8 +1,42 @@
 {{define "contenu"}}
 <h1>Collection</h1>
-<p class="resume">{{len .Morceaux}} morceaux</p>
 
-<ul class="grille">
-  {{range .Morceaux}}{{template "carte" .}}{{end}}
-</ul>
+<form class="filtres" action="/collection" method="get">
+  <label>Genre
+    <select name="genre">
+      <option value="">Tous</option>
+      {{$choisi := .Filtres.Genre}}
+      {{range .Genres}}<option value="{{.}}" {{if eq . $choisi}}selected{{end}}>{{.}}</option>{{end}}
+    </select>
+  </label>
+
+  <label>Durée
+    <select name="duree">
+      <option value="">Toutes</option>
+      <option value="courte" {{if eq .Filtres.Duree "courte"}}selected{{end}}>Courte (moins de 3 min)</option>
+      <option value="moyenne" {{if eq .Filtres.Duree "moyenne"}}selected{{end}}>Moyenne (3 à 4 min)</option>
+      <option value="longue" {{if eq .Filtres.Duree "longue"}}selected{{end}}>Longue (plus de 4 min)</option>
+    </select>
+  </label>
+
+  <label>Paroles explicites
+    <select name="explicite">
+      <option value="">Peu importe</option>
+      <option value="oui" {{if eq .Filtres.Explicite "oui"}}selected{{end}}>Oui</option>
+      <option value="non" {{if eq .Filtres.Explicite "non"}}selected{{end}}>Non</option>
+    </select>
+  </label>
+
+  <button type="submit">Filtrer</button>
+  <a class="bouton bouton-secondaire" href="/collection">Réinitialiser</a>
+</form>
+
+{{if .Morceaux}}
+  <p class="resume">{{len .Morceaux}} morceau(x)</p>
+  <ul class="grille">
+    {{range .Morceaux}}{{template "carte" .}}{{end}}
+  </ul>
+{{else}}
+  <p class="resume">Aucun morceau ne correspond à ces filtres. Essaie d'en retirer un.</p>
+{{end}}
 {{end}}
