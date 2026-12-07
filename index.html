@@ -1,162 +1,100 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
   <title>API Musique</title>
   <style>
-    :root { --bg: #111418; --card: #1b2027; --text: #eef1f4; --muted: #9aa4b1; --accent: #1db954; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    main { max-width: 1000px; margin: 0 auto; padding: 32px 20px; }
-    h1 { margin: 0 0 20px; }
-    h2 { font-size: 1.1rem; margin: 32px 0 12px; color: var(--muted); }
-    form { display: flex; gap: 8px; }
-    input { flex: 1; padding: 12px 14px; border-radius: 8px; border: 1px solid #333a44; background: var(--card); color: var(--text); font-size: 1rem; }
-    button { padding: 12px 20px; border: 0; border-radius: 8px; background: var(--accent); color: #000; font-weight: 600; cursor: pointer; }
-    #status { color: var(--muted); margin-top: 16px; min-height: 1.2em; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; padding: 0; list-style: none; }
-    .track { background: var(--card); border-radius: 10px; padding: 12px; }
-    .track img { width: 100%; aspect-ratio: 1; border-radius: 6px; display: block; background: #222; }
-    .track h3 { font-size: .95rem; margin: 10px 0 4px; }
-    .track p { margin: 0; color: var(--muted); font-size: .85rem; }
-    .track audio { width: 100%; margin-top: 8px; height: 32px; }
-    .track .full { margin-top: 8px; }
-    .track .full a { color: var(--accent); margin-right: 4px; }
-    .list { padding-left: 20px; color: var(--muted); }
-    .list li { margin: 4px 0; }
-    .list a { color: var(--text); }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #222;
+      color: white;
+      text-align: center;
+    }
+    input {
+      padding: 10px;
+      width: 300px;
+    }
+    button {
+      padding: 10px;
+      background-color: green;
+      color: white;
+      border: none;
+    }
+    .morceau {
+      display: inline-block;
+      width: 200px;
+      margin: 10px;
+      padding: 10px;
+      background-color: #333;
+    }
+    .morceau img {
+      width: 100%;
+    }
+    audio {
+      width: 100%;
+    }
+    a {
+      color: lightgreen;
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>🎵 API Musique</h1>
+  <h1>API Musique</h1>
 
-    <form id="search-form">
-      <input id="q" type="search" placeholder="Un artiste ou un titre, ex : Daft Punk" required autofocus>
-      <button type="submit">Rechercher</button>
-    </form>
-    <p id="status"></p>
+  <input type="text" id="recherche" placeholder="Nom d'un artiste ou d'une musique">
+  <button onclick="chercher()">Rechercher</button>
 
-    <section id="tracks-section" hidden>
-      <h2>Titres (Deezer)</h2>
-      <ul class="grid" id="tracks"></ul>
-    </section>
-
-    <section id="top-section" hidden>
-      <h2>Les plus écoutés (Last.fm)</h2>
-      <ol class="list" id="top"></ol>
-    </section>
-
-    <section id="artists-section" hidden>
-      <h2>Artistes (MusicBrainz)</h2>
-      <ul class="list" id="artists"></ul>
-    </section>
-  </main>
+  <div id="resultats"></div>
 
   <script>
-    // Petit raccourci pour créer un élément avec du texte.
-    // On passe toujours par textContent (jamais innerHTML) : un nom
-    // de morceau piégé ne peut pas injecter de HTML dans la page.
-    function el(tag, text) {
-      const e = document.createElement(tag);
-      if (text) e.textContent = text;
-      return e;
+    function chercher() {
+      let texte = document.getElementById("recherche").value;
+
+      // On demande les morceaux à notre serveur Go
+      fetch("/recherche?q=" + encodeURIComponent(texte))
+        .then(reponse => reponse.json())
+        .then(morceaux => afficher(morceaux));
     }
 
-    // N'accepte que les liens https (pochettes, extraits, pages Last.fm).
-    function safeUrl(u) {
-      try { return new URL(u).protocol === "https:" ? u : ""; } catch { return ""; }
-    }
+    function afficher(morceaux) {
+      let zone = document.getElementById("resultats");
+      zone.innerHTML = "";
 
-    function duree(s) {
-      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-    }
+      for (let morceau of morceaux) {
+        let carte = document.createElement("div");
+        carte.className = "morceau";
 
-    const form = document.getElementById("search-form");
-    const status = document.getElementById("status");
+        let image = document.createElement("img");
+        image.src = morceau.album.cover_medium;
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const q = document.getElementById("q").value.trim();
-      if (!q) return;
+        // textContent (et pas innerHTML) pour éviter une faille XSS
+        let titre = document.createElement("h3");
+        titre.textContent = morceau.title;
 
-      status.textContent = "Recherche en cours…";
-      document.querySelectorAll("section").forEach(s => s.hidden = true);
+        let artiste = document.createElement("p");
+        artiste.textContent = morceau.artist.name;
 
-      try {
-        const resp = await fetch("/api/search?q=" + encodeURIComponent(q));
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        const data = await resp.json();
-        afficher(data);
-      } catch (err) {
-        status.textContent = "La recherche n'a pas abouti : " + err.message;
+        let extrait = document.createElement("audio");
+        extrait.controls = true;
+        extrait.src = morceau.preview;
+
+        // Liens pour écouter le morceau en entier
+        let youtube = document.createElement("a");
+        youtube.textContent = "YouTube";
+        youtube.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(morceau.artist.name + " " + morceau.title);
+        youtube.target = "_blank";
+
+        let deezer = document.createElement("a");
+        deezer.textContent = "Deezer";
+        deezer.href = "https://www.deezer.com/track/" + morceau.id;
+        deezer.target = "_blank";
+
+        let liens = document.createElement("p");
+        liens.append("En entier : ", youtube, " ", deezer);
+
+        carte.append(image, titre, artiste, extrait, liens);
+        zone.append(carte);
       }
-    });
-
-    function afficher(data) {
-      // Deezer : une carte par titre, avec pochette et extrait audio
-      const tracks = document.getElementById("tracks");
-      tracks.replaceChildren();
-      for (const t of data.tracks || []) {
-        const li = el("li");
-        li.className = "track";
-        const img = el("img");
-        img.src = safeUrl(t.album.cover_medium);
-        img.alt = "";
-        li.append(img, el("h3", t.title), el("p", t.artist.name), el("p", t.album.title + " · " + duree(t.duration)));
-        if (safeUrl(t.preview)) {
-          const audio = el("audio");
-          audio.controls = true;
-          audio.preload = "none";
-          audio.src = t.preview;
-          li.append(audio);
-        }
-        const full = el("p", "En entier : ");
-        full.className = "full";
-        const liens = {
-          YouTube: "https://www.youtube.com/results?search_query=" + encodeURIComponent(t.artist.name + " " + t.title),
-          Deezer: "https://www.deezer.com/track/" + encodeURIComponent(t.id),
-        };
-        for (const [nom, url] of Object.entries(liens)) {
-          const a = el("a", nom);
-          a.href = url;
-          a.target = "_blank";
-          a.rel = "noopener";
-          full.append(a, " ");
-        }
-        li.append(full);
-        tracks.append(li);
-      }
-      document.getElementById("tracks-section").hidden = !tracks.children.length;
-
-      // Last.fm : top des morceaux (seulement si une clé est configurée)
-      const top = document.getElementById("top");
-      top.replaceChildren();
-      for (const t of data.top || []) {
-        const li = el("li");
-        const a = el("a", t.name);
-        a.href = safeUrl(t.url);
-        a.target = "_blank";
-        a.rel = "noopener";
-        li.append(a);
-        top.append(li);
-      }
-      document.getElementById("top-section").hidden = !top.children.length;
-
-      // MusicBrainz : artistes correspondants
-      const artists = document.getElementById("artists");
-      artists.replaceChildren();
-      for (const a of data.artists || []) {
-        artists.append(el("li", a.name + (a.type ? " (" + a.type + ")" : "")));
-      }
-      document.getElementById("artists-section").hidden = !artists.children.length;
-
-      const nb = (data.tracks || []).length;
-      let msg = nb ? nb + " titres affichés sur " + data.total + " trouvés sur Deezer." : "Aucun résultat.";
-      const errs = Object.keys(data.errors || {});
-      if (errs.length) msg += " (Service en erreur : " + errs.join(", ") + ")";
-      status.textContent = msg;
     }
   </script>
 </body>
