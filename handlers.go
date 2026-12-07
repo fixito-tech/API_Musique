@@ -50,6 +50,25 @@ func collectionHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// GET /recherche?q=daft : résultats d'une recherche
+func rechercheHandler(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query().Get("q")
+
+	morceaux, _, err := collection.Donnees()
+	if err != nil {
+		log.Println(err)
+		afficherErreur(w, http.StatusServiceUnavailable, messageDeezerHS)
+		return
+	}
+
+	afficher(w, "recherche", http.StatusOK, Page{
+		Titre:    "Recherche",
+		Actif:    "recherche",
+		Q:        q,
+		Morceaux: rechercher(morceaux, q),
+	})
+}
+
 // GET /morceau?id=123 : détail d'un morceau
 func morceauHandler(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.URL.Query().Get("id"))

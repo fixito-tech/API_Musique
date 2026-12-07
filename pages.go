@@ -17,6 +17,7 @@ type Page struct {
 	Morceaux []musique.Morceau
 	Morceau  *musique.Morceau
 	Genres   []string
+	Q        string // texte recherché
 	Erreur   string
 	Code     int
 }
@@ -32,7 +33,7 @@ var fonctions = template.FuncMap{
 
 // chargerTemplates prépare chaque page : base.html (header + footer) + la page.
 func chargerTemplates() {
-	pages := []string{"accueil", "collection", "morceau", "a-propos", "erreur"}
+	pages := []string{"accueil", "collection", "recherche", "morceau", "a-propos", "erreur"}
 	for _, nom := range pages {
 		templates[nom] = template.Must(
 			template.New("base.html").Funcs(fonctions).ParseFiles("templates/base.html", "templates/"+nom+".html"),

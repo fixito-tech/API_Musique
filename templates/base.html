@@ -12,8 +12,13 @@
     <nav class="menu">
       <a href="/" {{if eq .Actif "accueil"}}class="actif"{{end}}>Accueil</a>
       <a href="/collection" {{if eq .Actif "collection"}}class="actif"{{end}}>Collection</a>
+      <a href="/recherche" {{if eq .Actif "recherche"}}class="actif"{{end}}>Recherche</a>
       <a href="/a-propos" {{if eq .Actif "a-propos"}}class="actif"{{end}}>À propos</a>
     </nav>
+    <form class="recherche-entete" action="/recherche" method="get">
+      <input type="search" name="q" value="{{.Q}}" placeholder="Titre, artiste ou album" aria-label="Rechercher">
+      <button type="submit">Rechercher</button>
+    </form>
   </header>
 
   <main class="contenu">
