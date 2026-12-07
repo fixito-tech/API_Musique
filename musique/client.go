@@ -12,7 +12,6 @@ import (
 
 // ─── Configu
 
-// MusicBrainz demande un contact dans le User-Agent : l'URL du projet suffit.
 const defaultUserAgent = "Fludyfax/1.0 (+https://github.com/fixito-tech/API_Musique)"
 
 type Config struct {
@@ -187,7 +186,7 @@ func (c *Client) DZSearch(query string, limit int) ([]DZTrack, int, error) {
 
 	body, _ := io.ReadAll(resp.Body)
 
-	// Vérifier erreur Deezer (HTTP 200 + JSON d'erreur)
+
 	var errResp struct {
 		Error struct {
 			Code    int    `json:"code"`
