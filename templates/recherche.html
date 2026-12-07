@@ -6,9 +6,16 @@
 {{else if not .Morceaux}}
   <p class="resume">Aucun morceau ne correspond à « {{.Q}} ».</p>
 {{else}}
-  <p class="resume">{{len .Morceaux}} résultat(s) pour « {{.Q}} »</p>
+  <form class="filtres" action="/recherche" method="get">
+    <input type="hidden" name="q" value="{{.Q}}">
+    {{template "par-page" .Pagination}}
+    <button type="submit">Appliquer</button>
+  </form>
+
+  <p class="resume">{{.Pagination.Total}} résultat(s) pour « {{.Q}} » · page {{.Pagination.Page}} sur {{.Pagination.TotalPages}}</p>
   <ul class="grille">
     {{range .Morceaux}}{{template "carte" .}}{{end}}
   </ul>
+  {{template "pagination" .Pagination}}
 {{end}}
 {{end}}

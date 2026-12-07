@@ -12,15 +12,16 @@ import (
 
 // Page contient tout ce dont les templates ont besoin.
 type Page struct {
-	Titre    string
-	Actif    string // lien du menu à mettre en avant
-	Morceaux []musique.Morceau
-	Morceau  *musique.Morceau
-	Genres   []string
-	Q        string // texte recherché
-	Filtres  Filtres
-	Erreur   string
-	Code     int
+	Titre      string
+	Actif      string // lien du menu à mettre en avant
+	Morceaux   []musique.Morceau
+	Morceau    *musique.Morceau
+	Genres     []string
+	Q          string // texte recherché
+	Filtres    Filtres
+	Pagination Pagination
+	Erreur     string
+	Code       int
 }
 
 var templates = map[string]*template.Template{}

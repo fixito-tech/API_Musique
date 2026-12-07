@@ -43,13 +43,16 @@ func collectionHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	filtres := lireFiltres(r.URL.Query())
+	resultats := filtrer(morceaux, filtres)
+	pageMorceaux, pagination := paginer(resultats, "/collection", r.URL.Query())
 
 	afficher(w, "collection", http.StatusOK, Page{
-		Titre:    "Collection",
-		Actif:    "collection",
-		Morceaux: filtrer(morceaux, filtres),
-		Genres:   genres,
-		Filtres:  filtres,
+		Titre:      "Collection",
+		Actif:      "collection",
+		Morceaux:   pageMorceaux,
+		Genres:     genres,
+		Filtres:    filtres,
+		Pagination: pagination,
 	})
 }
 
@@ -64,11 +67,15 @@ func rechercheHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	resultats := rechercher(morceaux, q)
+	pageMorceaux, pagination := paginer(resultats, "/recherche", r.URL.Query())
+
 	afficher(w, "recherche", http.StatusOK, Page{
-		Titre:    "Recherche",
-		Actif:    "recherche",
-		Q:        q,
-		Morceaux: rechercher(morceaux, q),
+		Titre:      "Recherche",
+		Actif:      "recherche",
+		Q:          q,
+		Morceaux:   pageMorceaux,
+		Pagination: pagination,
 	})
 }
 
