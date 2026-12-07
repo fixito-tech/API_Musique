@@ -23,6 +23,7 @@
     {{end}}
 
     <p><a class="bouton" href="{{.Link}}" target="_blank" rel="noopener">Écouter en entier sur Deezer</a></p>
+    <div class="favori-detail">{{template "bouton-favori" (carte . $.URL)}}</div>
   </div>
 </article>
 {{end}}
