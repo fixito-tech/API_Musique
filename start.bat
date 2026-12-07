@@ -1,3 +1,3 @@
-@echo
-go run main.go
+@echo off
+go run .
 pause

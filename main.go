@@ -1,36 +1,35 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
+	"os"
 
 	"github.com/fixito-tech/API_Musique/musique"
 )
 
+var client = musique.New(musique.NewConfig())
+var collection = &Collection{}
+
 func main() {
-	client := musique.New(musique.NewConfig())
+	chargerTemplates()
 
-	// Quand on va sur http://localhost:8080, on envoie la page du site
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "index.html")
-	})
+	// Fichiers CSS et images
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
-	// Quand la page demande /recherche?q=..., on cherche sur Deezer
-	// et on renvoie les morceaux en JSON
-	http.HandleFunc("/recherche", func(w http.ResponseWriter, r *http.Request) {
-		texte := r.URL.Query().Get("q")
+	// Pages du site
+	http.HandleFunc("/", accueilHandler)
+	http.HandleFunc("/collection", collectionHandler)
+	http.HandleFunc("/morceau", morceauHandler)
+	http.HandleFunc("/a-propos", aProposHandler)
 
-		morceaux, _, err := client.DZSearch(texte, 12)
-		if err != nil {
-			http.Error(w, "Erreur Deezer", 500)
-			return
-		}
+	// Port 8080 par défaut, ou celui de la variable d'environnement PORT
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(morceaux)
-	})
-
-	fmt.Println("Le site tourne sur http://localhost:8080")
-	http.ListenAndServe(":8080", nil)
+	fmt.Println("Le site tourne sur http://localhost:" + port)
+	log.Fatal(http.ListenAndServe("localhost:"+port, nil))
 }

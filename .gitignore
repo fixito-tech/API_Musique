@@ -1,0 +1,9 @@
+# Exécutables
+*.exe
+API_Musique
+
+# Secrets
+.env
+
+# Données créées par le site
+favoris.json

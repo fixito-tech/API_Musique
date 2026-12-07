@@ -1,0 +1,22 @@
+{{define "contenu"}}
+<section class="hero">
+  <h1>Explore les tops musicaux du moment</h1>
+  <p>DataDex Musique rassemble les morceaux les plus écoutés sur Deezer, genre par genre.
+     Cherche un titre, filtre par genre ou par durée, écoute un extrait et garde tes coups de cœur en favoris.</p>
+  <a class="bouton" href="/collection">Voir la collection</a>
+</section>
+
+{{if .Erreur}}
+  <p class="alerte">{{.Erreur}}</p>
+{{else}}
+  <h2>Les genres</h2>
+  <ul class="genres">
+    {{range .Genres}}<li><a href="/collection?genre={{.}}">{{.}}</a></li>{{end}}
+  </ul>
+
+  <h2>En tête des charts</h2>
+  <ul class="grille">
+    {{range .Morceaux}}{{template "carte" .}}{{end}}
+  </ul>
+{{end}}
+{{end}}
