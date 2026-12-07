@@ -13,6 +13,7 @@
       <a href="/" {{if eq .Actif "accueil"}}class="actif"{{end}}>Accueil</a>
       <a href="/collection" {{if eq .Actif "collection"}}class="actif"{{end}}>Collection</a>
       <a href="/recherche" {{if eq .Actif "recherche"}}class="actif"{{end}}>Recherche</a>
+      <a href="/favoris" {{if eq .Actif "favoris"}}class="actif"{{end}}>Favoris</a>
       <a href="/a-propos" {{if eq .Actif "a-propos"}}class="actif"{{end}}>À propos</a>
     </nav>
     <form class="recherche-entete" action="/recherche" method="get">
@@ -59,11 +60,29 @@
 {{/* Une carte de morceau, réutilisée sur plusieurs pages */}}
 {{define "carte"}}
 <li class="carte">
-  <a href="/morceau?id={{.ID}}">
-    <img src="{{.Album.Cover}}" alt="Pochette de {{.Album.Title}}" loading="lazy">
-    <h3>{{.Title}}</h3>
+  <a href="/morceau?id={{.M.ID}}">
+    <img src="{{.M.Album.Cover}}" alt="Pochette de {{.M.Album.Title}}" loading="lazy">
+    <h3>{{.M.Title}}</h3>
   </a>
-  <p class="artiste">{{.Artist.Name}}</p>
-  <p class="infos">{{.Genre}} · {{duree .Duration}}{{if .Explicit}} · <span class="explicite">E</span>{{end}}</p>
+  <p class="artiste">{{.M.Artist.Name}}</p>
+  <p class="infos">{{.M.Genre}} · {{duree .M.Duration}}{{if .M.Explicit}} · <span class="explicite">E</span>{{end}}</p>
+  {{template "bouton-favori" .}}
 </li>
+{{end}}
+
+{{/* Bouton pour ajouter ou retirer un favori (un formulaire, sans JavaScript) */}}
+{{define "bouton-favori"}}
+{{if .Favori}}
+  <form action="/favoris/retirer" method="post">
+    <input type="hidden" name="id" value="{{.M.ID}}">
+    <input type="hidden" name="retour" value="{{.Retour}}">
+    <button type="submit" class="btn-retirer">★ Retirer des favoris</button>
+  </form>
+{{else}}
+  <form action="/favoris/ajouter" method="post">
+    <input type="hidden" name="id" value="{{.M.ID}}">
+    <input type="hidden" name="retour" value="{{.Retour}}">
+    <button type="submit">☆ Ajouter aux favoris</button>
+  </form>
+{{end}}
 {{end}}

@@ -14,7 +14,7 @@
 
   <p class="resume">{{.Pagination.Total}} résultat(s) pour « {{.Q}} » · page {{.Pagination.Page}} sur {{.Pagination.TotalPages}}</p>
   <ul class="grille">
-    {{range .Morceaux}}{{template "carte" .}}{{end}}
+    {{range .Morceaux}}{{template "carte" (carte . $.URL)}}{{end}}
   </ul>
   {{template "pagination" .Pagination}}
 {{end}}

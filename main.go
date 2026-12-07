@@ -11,9 +11,11 @@ import (
 
 var client = musique.New(musique.NewConfig())
 var collection = &Collection{}
+var favoris *Favoris
 
 func main() {
 	chargerTemplates()
+	favoris = chargerFavoris(fichierFavoris)
 
 	// Fichiers CSS et images
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
@@ -23,6 +25,9 @@ func main() {
 	http.HandleFunc("/collection", collectionHandler)
 	http.HandleFunc("/recherche", rechercheHandler)
 	http.HandleFunc("/morceau", morceauHandler)
+	http.HandleFunc("/favoris", favorisHandler)
+	http.HandleFunc("/favoris/ajouter", ajouterFavoriHandler)
+	http.HandleFunc("/favoris/retirer", retirerFavoriHandler)
 	http.HandleFunc("/a-propos", aProposHandler)
 
 	// Port 8080 par défaut, ou celui de la variable d'environnement PORT

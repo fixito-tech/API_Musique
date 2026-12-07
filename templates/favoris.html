@@ -1,0 +1,12 @@
+{{define "contenu"}}
+<h1>Favoris</h1>
+
+{{if .Morceaux}}
+  <p class="resume">{{len .Morceaux}} morceau(x) en favoris. La liste est commune à tous les visiteurs du site.</p>
+  <ul class="grille">
+    {{range .Morceaux}}{{template "carte" (carte . $.URL)}}{{end}}
+  </ul>
+{{else}}
+  <p class="resume">Aucun favori pour le moment. Ajoute des morceaux depuis la <a href="/collection">collection</a>.</p>
+{{end}}
+{{end}}

@@ -36,7 +36,7 @@
 {{if .Morceaux}}
   <p class="resume">{{.Pagination.Total}} morceau(x) · page {{.Pagination.Page}} sur {{.Pagination.TotalPages}}</p>
   <ul class="grille">
-    {{range .Morceaux}}{{template "carte" .}}{{end}}
+    {{range .Morceaux}}{{template "carte" (carte . $.URL)}}{{end}}
   </ul>
   {{template "pagination" .Pagination}}
 {{else}}

@@ -16,7 +16,7 @@
 
   <h2>En tête des charts</h2>
   <ul class="grille">
-    {{range .Morceaux}}{{template "carte" .}}{{end}}
+    {{range .Morceaux}}{{template "carte" (carte . $.URL)}}{{end}}
   </ul>
 {{end}}
 {{end}}
