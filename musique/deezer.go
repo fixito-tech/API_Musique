@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 )
 
 // Adresse de base de l'API Deezer (pas besoin de clé).
@@ -13,6 +14,18 @@ const baseURL = "https://api.deezer.com"
 
 // ErrIntrouvable est renvoyée quand Deezer répond « no data » (code 800).
 var ErrIntrouvable = errors.New("ressource introuvable")
+
+// Client : ce qui sert à appeler Deezer.
+// Il contient juste un client HTTP qui abandonne au bout de 10 secondes
+// si Deezer ne répond pas (pour que le site ne reste pas bloqué).
+type Client struct {
+	http *http.Client
+}
+
+// New crée le client. On l'appelle une seule fois, dans main.go.
+func New() *Client {
+	return &Client{http: &http.Client{Timeout: 10 * time.Second}}
+}
 
 // Genre : un genre musical renvoyé par /genre.
 type Genre struct {

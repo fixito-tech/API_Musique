@@ -19,30 +19,22 @@ func accueilHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	p := Page{Titre: "Accueil", Actif: "accueil"}
-	morceaux, genres, err := collection.Donnees()
-	if err != nil {
-		log.Println(err)
-		p.Erreur = messageDeezerHS
-	} else {
-		p.Genres = genres
-		if len(morceaux) > 8 {
-			morceaux = morceaux[:8]
-		}
-		p.Morceaux = morceaux
+	// Les 8 premiers morceaux de la collection
+	premiers := morceaux
+	if len(premiers) > 8 {
+		premiers = premiers[:8]
 	}
-	afficher(w, r, "accueil", http.StatusOK, p)
+
+	afficher(w, r, "accueil", http.StatusOK, Page{
+		Titre:    "Accueil",
+		Actif:    "accueil",
+		Genres:   genres,
+		Morceaux: premiers,
+	})
 }
 
 // GET /collection : tous les morceaux, avec filtres et pagination
 func collectionHandler(w http.ResponseWriter, r *http.Request) {
-	morceaux, genres, err := collection.Donnees()
-	if err != nil {
-		log.Println(err)
-		afficherErreur(w, r, http.StatusServiceUnavailable, messageDeezerHS)
-		return
-	}
-
 	filtres := lireFiltres(r.URL.Query())
 	resultats := filtrer(morceaux, filtres)
 	pageMorceaux, pagination := paginer(resultats, "/collection", r.URL.Query())
@@ -60,13 +52,6 @@ func collectionHandler(w http.ResponseWriter, r *http.Request) {
 // GET /recherche?q=daft : résultats d'une recherche
 func rechercheHandler(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query().Get("q")
-
-	morceaux, _, err := collection.Donnees()
-	if err != nil {
-		log.Println(err)
-		afficherErreur(w, r, http.StatusServiceUnavailable, messageDeezerHS)
-		return
-	}
 
 	resultats := rechercher(morceaux, q)
 	pageMorceaux, pagination := paginer(resultats, "/recherche", r.URL.Query())
@@ -116,7 +101,7 @@ func ajouterFavoriHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// On prend le morceau dans la collection, sinon on le demande à Deezer
-	m, dansCollection := collection.Trouver(id)
+	m, dansCollection := trouverDansCollection(id)
 	if !dansCollection {
 		depuisDeezer, ok := trouverMorceau(w, r, id)
 		if !ok {
@@ -183,7 +168,7 @@ func trouverMorceau(w http.ResponseWriter, r *http.Request, id int) (*musique.Mo
 	}
 
 	// Deezer ne donne pas le genre d'un morceau : on le reprend de la collection
-	if dansCollection, ok := collection.Trouver(id); ok {
+	if dansCollection, ok := trouverDansCollection(id); ok {
 		m.Genre = dansCollection.Genre
 	}
 	return m, true

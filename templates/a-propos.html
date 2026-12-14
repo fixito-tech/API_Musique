@@ -14,15 +14,15 @@
   <h2>Retour d'expérience (FAQ)</h2>
 
   <h3>Quelle a été notre principale difficulté et comment l'avons-nous surmontée ?</h3>
-  <p>À compléter.</p>
+  <p>Le plus dur a été de nous approprier un code que nous n'avions pas entièrement écrit nous-mêmes. Comme nous avons beaucoup délégué à l'IA, le résultat dépassait ce que nous pouvions expliquer : trois API appelées alors que deux étaient devenues inutiles, et un système de cache protégé par un verrou dont le fonctionnement nous échappait. Pour reprendre la main, nous avons fait un travail de relecture fichier par fichier, puis nous avons coupé tout ce qui ne servait plus (MusicBrainz et Last.fm) et remplacé le cache par un chargement unique des morceaux au démarrage du serveur.</p>
 
   <h3>De quelle fonctionnalité sommes-nous le plus fiers et comment l'avons-nous implémentée ?</h3>
-  <p>À compléter.</p>
+  <p>Nous sommes fiers des filtres combinables : genre, durée et paroles explicites peuvent s'appliquer en même temps. Côté technique, tout tient dans une fonction Go nommée filtrer, qui examine la liste complète des morceaux et écarte immédiatement ceux qui ne respectent pas un critère. Les critères sont transmis directement dans l'URL (?genre=Pop&duree=courte), ce qui nous a permis de rester sur un formulaire HTML classique, sans une ligne de JavaScript.</p>
 
   <h3>Qu'avons-nous appris sur les API et sur Go, et quelles ressources nous ont le plus aidés ?</h3>
-  <p>À compléter.</p>
+  <p>Nous avons compris le principe d'une API REST : on interroge une URL précise et on récupère une réponse au format JSON. En Go, cela nous a fait pratiquer net/http pour lancer les requêtes, json.Unmarshal pour convertir les réponses en structures exploitables, ainsi que la création d'un serveur web et le rendu des pages via html/template. Nos meilleurs appuis ont été la documentation de Deezer, le site officiel de Go (pkg.go.dev) et l'IA Claude pour débloquer les points techniques.</p>
 
   <h3>Que ferions-nous différemment si c'était à refaire ?</h3>
-  <p>À compléter.</p>
+  <p>Nous avons compris le principe d'une API REST : on interroge une URL précise et on récupère une réponse au format JSON. En Go, cela nous a fait pratiquer net/http pour lancer les requêtes, json.Unmarshal pour convertir les réponses en structures exploitables, ainsi que la création d'un serveur web et le rendu des pages via html/template. Nos meilleurs appuis ont été la documentation de Deezer, le site officiel de Go (pkg.go.dev) et l'IA Claude pour débloquer les points techniques.</p>
 </section>
 {{end}}

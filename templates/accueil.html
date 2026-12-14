@@ -6,9 +6,6 @@
   <a class="bouton" href="/collection">Voir la collection</a>
 </section>
 
-{{if .Erreur}}
-  <p class="alerte">{{.Erreur}}</p>
-{{else}}
   <h2>Les genres</h2>
   <ul class="genres">
     {{range .Genres}}<li><a href="/collection?genre={{.}}">{{.}}</a></li>{{end}}
@@ -18,5 +15,4 @@
   <ul class="grille">
     {{range .Morceaux}}{{template "carte" (carte . $.URL)}}{{end}}
   </ul>
-{{end}}
 {{end}}
